@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PANGERAN STORE</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:Arial;background:#f5f5f5;padding-bottom:80px}
+header{background:#ee4d2d;color:#fff;padding:10px;position:sticky;top:0;z-index:20}
+.top{display:flex;gap:8px;align-items:center}
+.logo{font-weight:900;font-size:17px;white-space:nowrap;cursor:pointer;user-select:none}
+.search{flex:1;background:#fff;border-radius:20px;display:flex;padding:7px 10px}
+.search input{border:none;outline:none;width:100%}
+.icobtn{background:#fff;border:none;padding:8px 10px;border-radius:20px;font-weight:900;cursor:pointer}
+.banner{background:linear-gradient(135deg,#ee4d2d,#ff7337);color:#fff;text-align:center;padding:18px 10px}
+.banner h1{margin:0;font-size:24px}
+.menu{display:flex;gap:8px;overflow-x:auto;padding:10px}
+.menu button{flex:0 0 auto;border:none;background:#fff;padding:8px 14px;border-radius:20px;font-weight:700;cursor:pointer}
+.menu button.aktif{background:#ee4d2d;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px}
+.card{background:#fff;border-radius:10px;overflow:hidden;padding-bottom:10px;text-align:center;position:relative}
+.card img{width:100%;height:140px;object-fit:cover;cursor:pointer}
+.card b{display:block;padding:6px;font-size:13px;min-height:34px}
+.price{color:#ee4d2d;font-weight:900}
+.stok{font-size:11px;color:#666}
+.btns{display:flex;gap:5px;padding:6px}
+.btn{flex:1;background:#ee4d2d;color:#fff;padding:9px;border-radius:8px;border:none;font-weight:800;cursor:pointer;font-size:12px}
+.btn2{flex:1;background:#ffe600;padding:9px;border-radius:8px;border:none;font-weight:800;cursor:pointer;font-size:12px}
+.wish{position:absolute;top:6px;right:6px;background:#fff;border:none;border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:99}
+.modal.open{display:flex}
+.box{background:#fff;width:100%;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px;color:#000}
+.box img{width:100%;height:200px;object-fit:cover;border-radius:10px}
+.box input,.box select,.box textarea{width:100%;padding:10px;margin:6px 0;border:1px solid #ddd;border-radius:8px}
+.close{background:#000;color:#fff;border:none;padding:10px;width:100%;border-radius:10px;margin-top:8px;cursor:pointer}
+.wa{position:fixed;bottom:16px;right:16px;background:#25D366;color:#fff;padding:12px 16px;border-radius:50px;text-decoration:none;font-weight:800;z-index:50}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.stat div{background:#fff3e0;padding:12px;border-radius:10px;text-align:center;color:#000}
+.chat{position:fixed;bottom:70px;right:16px;background:#fff;width:280px;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.2);display:none;z-index:60;padding:10px;color:#000}
+.chat p{background:#eee;padding:8px;border-radius:10px;font-size:13px}
+.footer{font-size:11px;color:#999;text-align:center;padding:20px}
+.faq{background:#f5f5f5;padding:12px;border-radius:10px;margin:8px 0;cursor:pointer}
+.faqAns{display:none;padding-top:8px;font-size:13px;color:#333}
+.csCard{background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;padding:16px;border-radius:14px;text-align:center}
+.starBtn{font-size:26px;background:none;border:none;cursor:pointer}
+.adminFotoBtn{background:#111;color:#fff;padding:6px 10px;border-radius:8px;border:none;font-size:11px;cursor:pointer;margin:2px}
+.csProfil{display:flex;gap:8px;align-items:center;background:#f0f0f0;padding:8px;border-radius:10px}
+.csProfil img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="logo" id="logoSecret">PANGERAN 👑</div><div class="search">🔍 <input id="cari" placeholder="Cari Followers, Coin, Diamond..." oninput="render()"></div><button class="icobtn" onclick="openModal('modalWish')">❤️ <span id="wishCount">0</span></button><button class="icobtn" onclick="openModal('modalCart')">🛒 <span id="cartCount">0</span></button><button class="icobtn" onclick="openModal('modalLogin')">👤 <span id="userName">Login</span></button></div></header>
+<div class="banner"><h1>PANGERAN STORE‼️</h1><p>🔥 FOLLOWERS • COIN • DIAMOND • TERPERCAYA 🔥</p><button class="icobtn" onclick="openModal('modalCS')">🎧 Pusat Bantuan / CS</button> <button class="icobtn" onclick="toggleChat()">💬 Live Chat Pintar</button></div>
+<div class="menu"><button class="aktif" onclick="setKat('semua',this)">Semua</button><button onclick="setKat('followers',this)">Followers TikTok</button><button onclick="setKat('coin',this)">Coin TikTok</button><button onclick="setKat('diamond',this)">Diamond Game</button></div>
+<div class="grid" id="list"></div>
+<div style="margin:12px;background:#fff7e6;border:1px dashed #ee4d2d;padding:12px;border-radius:12px;text-align:center"><b>🎁 VOUCHER PANGERAN & FIA</b><br><small>Ketik PANGERAN / FIA = Diskon Rp 10.000 | PANGERAN&FIA = Diskon Rp 20.000</small><br><button class="btn2" style="margin-top:8px" onclick="salinVoucher()">Salin Kode PANGERAN&FIA</button></div>
+
+<div class="chat" id="chatBox">
+<div class="csProfil"><img id="chatFotoCS" src="https://i.pravatar.cc/100?img=12"><div><b id="chatNamaCS">CS Pangeran</b><br><small id="chatStatusCS">🟢 Online - CS Pintar</small></div></div>
+<p style="margin-top:8px">Halo kak! Tanya apa aja 😊</p>
+<div id="chatMsg"></div><input id="chatInput" placeholder="Ketik pesan..."><button class="btn" onclick="kirimChat()">Kirim</button><br><br><a href="https://wa.me/6289681720573?text=Halo%20Pangeran%20Store" style="background:#25D366;color:#fff;padding:10px;display:block;text-align:center;border-radius:8px;text-decoration:none;font-weight:800">Chat Admin Asli via WA</a></div>
+
+<div class="modal" id="modalCS"><div class="box"><div class="csCard"><img id="csFotoBesar" src="https://i.pravatar.cc/100?img=12" style="width:70px;height:70px;border-radius:50%;object-fit:cover"><h3 style="margin:6px 0" id="csNamaBesar">PANGERAN STORE - CS Pangeran</h3><h2 id="csStatus">🟢 CS Online</h2><p style="font-size:13px">Jam: <span id="jamTampil">08.00 - 22.00</span> WIB | Respon ± 5 Menit</p><a href="https://wa.me/6289681720573?text=Halo%20CS%20Pangeran%20Store" style="background:#fff;color:#128C7E;padding:12px;display:block;border-radius:10px;text-decoration:none;font-weight:900">📞 CHAT CS VIA WHATSAPP<br><small>0896-8172-0573</small></a></div><h4>❓ FAQ</h4><div class="faq" onclick="toggleFaq(this)"><b>1. Ini toko apa?</b><div class="faqAns">Ini PANGERAN STORE, toko Followers TikTok, Coin TikTok & Diamond Game terpercaya, rating 4.9 ⭐</div></div><div class="faq" onclick="toggleFaq(this)"><b>2. Cara order?</b><div class="faqAns">Pilih produk -> BELI via WA / Keranjang -> Isi username / ID Game -> Bayar -> Diproses 5-30 menit.</div></div><div class="faq" onclick="toggleFaq(this)"><b>3. Pembayaran apa aja?</b><div class="faqAns">Transfer Bank, DANA/OVO/GoPay, COD, Indomaret/Alfamart.</div></div><h4>⭐ Rating CS</h4><div style="text-align:center"><button class="starBtn" onclick="kasihRating(1)">⭐</button><button class="starBtn" onclick="kasihRating(2)">⭐</button><button class="starBtn" onclick="kasihRating(3)">⭐</button><button class="starBtn" onclick="kasihRating(4)">⭐</button><button class="starBtn" onclick="kasihRating(5)">⭐</button><p id="ratingInfo">Rating CS: 4.9 ⭐</p></div><button class="close" onclick="closeModal('modalCS')">Tutup</button></div></div>
+
+<div class="modal" id="modalDetail"><div class="box"><div id="detailIsi"></div><button class="close" onclick="closeModal('modalDetail')">Tutup</button></div></div>
+<div class="modal" id="modalCart"><div class="box"><h3>🛒 Keranjang</h3><div id="cartIsi"></div><hr><b>Total: <span id="cartTotal">Rp 0</span></b><br><br><button class="btn" onclick="checkout()">BUY NOW / CHECKOUT</button><button class="close" onclick="closeModal('modalCart')">Tutup</button></div></div>
+<div class="modal" id="modalWish"><div class="box"><h3>❤️ Wishlist</h3><div id="wishIsi"></div><button class="close" onclick="closeModal('modalWish')">Tutup</button></div></div>
+<div class="modal" id="modalCheckout"><div class="box"><h3>✅ Checkout</h3><input id="namaP" placeholder="Nama Kamu"><input id="usernameP" placeholder="Username TikTok / ID Game (WAJIB)"><textarea id="alamatP" placeholder="Catatan / No WA"></textarea><select id="kurir" onchange="hitungOngkir()"><option value="0">Proses Digital - Gratis</option><option value="10000">Proses Cepat VIP - Rp 10.000</option></select><select id="bayar"><option>Transfer Bank (BCA/BRI)</option><option>E-Wallet (DANA/OVO/GoPay)</option><option>COD</option><option>Gerai Ritel (Indomaret/Alfamart)</option></select><hr><p>🎁 Voucher</p><input id="kodeVoucher" placeholder="Ketik PANGERAN / FIA"><button class="btn2" style="width:100%" onclick="klaimVoucher()">KLAIM VOUCHER</button><p id="voucherInfo" style="color:green;font-weight:800"></p><p>Total: <b id="ckProduk">Rp 0</b><br>Biaya: <b id="ckOngkir">Rp 0</b><br>Diskon: <b id="ckDiskon">Rp 0</b><br><b>Grand Total: <span id="ckTotal">Rp 0</span></b></p><button class="btn" onclick="bayarSekarang()">BAYAR SEKARANG</button><button class="close" onclick="closeModal('modalCheckout')">Batal</button></div></div>
+<div class="modal" id="modalLogin"><div class="box"><h3>👤 Login Pembeli</h3><input id="loginNama" placeholder="Nama Kamu"><button class="btn" onclick="login()">LOGIN</button><div id="riwayat"></div><button class="close" onclick="closeModal('modalLogin')">Tutup</button></div></div>
+<div class="modal" id="modalAdminLogin"><div class="box" style="background:#111;color:#fff"><h3>🔒 ADMIN PANGERAN STORE</h3><p>Khusus Pangeran & FIA</p><input id="adminPass" type="password" placeholder="Password Admin"><button class="btn" onclick="loginAdmin()">MASUK ADMIN</button><p style="font-size:12px">Password: pangeran123</p><button class="close" onclick="closeModal('modalAdminLogin')">Batal</button></div></div>
+
+<div class="modal" id="modalAdmin"><div class="box" style="background:#111;color:#fff"><h3>📊 Dashboard Penjual</h3><p>CS: 0896-8172-0573</p><div class="stat"><div><b id="statProduk">6</b><br>Produk</div><div><b id="statPesanan">0</b><br>Pesanan</div><div><b id="statJual">Rp 0</b><br>Penjualan</div><div><b id="statChat">0</b><br>Chat Masuk</div></div>
+
+<h4>🟢 / 🤖 MODE CHAT - SIAPA YANG BALES?</h4>
+<p id="modeInfo" style="background:#222;padding:10px;border-radius:10px">Mode sekarang: 🤖 CS Pintar yang bales otomatis</p>
+<button class="btn" style="background:#25D366" onclick="setModeAdmin(true)">🟢 SAYA ONLINE - Saya Yang Bales!</button><br><br>
+<button class="btn" style="background:#666" onclick="setModeAdmin(false)">🤖 CS PINTAR - CS Yang Bales Otomatis</button>
+
+<h4>👤 GANTI PROFIL CS - CUMA ADMIN YANG BISA</h4>
+<img id="adminFotoPreview" src="https://i.pravatar.cc/100?img=12" style="width:60px;height:60px;border-radius:50%;object-fit:cover">
+<input id="csNamaInput" placeholder="Nama CS, misal: CS Pangeran / FIA" value="CS Pangeran">
+<input id="jamBukaInput" type="number" placeholder="Jam Buka, misal 8" value="8">
+<input id="jamTutupInput" type="number" placeholder="Jam Tutup, misal 22" value="22">
+<button class="btn" style="background:#ff9800" onclick="gantiFotoCS()">📷 Ganti Foto CS</button>
+<button class="btn" style="background:#25D366" onclick="simpanProfilCS()">💾 Simpan Profil CS & Jam</button>
+
+<h4>💬 Balas Chat Pembeli</h4>
+<div id="adminChatList" style="background:#222;padding:10px;border-radius:10px">Belum ada chat.</div>
+<input id="adminBalasInput" placeholder="Ketik balasan admin..." style="background:#fff;color:#000"><button class="btn" style="background:#25D366" onclick="balasChatAdmin()">Kirim Balasan ke Pembeli</button>
+
+<h4>🎁 Promo PANGERAN & FIA</h4><input id="promoInput" placeholder="Nama Promo Baru"><button class="btn" onclick="buatPromo()">Buat Promo</button><div id="promoList"></div>
+<h4>📦 Kelola Produk - GANTI FOTO HANYA DISINI</h4><input id="pNama" placeholder="Nama Produk Baru"><input id="pHarga" type="number" placeholder="Harga"><input id="pStok" type="number" placeholder="Stok"><select id="pKat" style="background:#fff;color:#000"><option value="followers">Followers TikTok</option><option value="coin">Coin TikTok</option><option value="diamond">Diamond Game</option></select><button class="btn" style="background:#25D366" onclick="tambahProduk()">+ Tambah Produk</button><div id="sellerList" style="color:#fff"></div>
+<h4>🚚 Kelola Pesanan</h4><div id="orderList">Belum ada pesanan.</div><button class="close" onclick="closeModal('modalAdmin')">Tutup Admin</button></div></div>
+
+<a class="wa" href="https://wa.me/6289681720573?text=Halo%20Pangeran%20Store">💬 WA CS</a>
+<div class="footer">© 2026 Pangeran Store • CS: 0896-8172-0573</div>
+<input type="file" id="inputFotoAdmin" accept="image/*" style="display:none">
+<input type="file" id="inputFotoCS" accept="image/*" style="display:none">
+
+<script>
+let produk=[
+{id:1,nama:"Followers TikTok 1K - Real & Aman",harga:25000,stok:100,kat:"followers",img:"https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=400",desc:"Followers TikTok real, proses 5-30 menit.",rating:"4.9 ⭐ (890 ulasan)"},
+{id:2,nama:"Followers TikTok 5K - Best Seller",harga:99000,stok:50,kat:"followers",img:"https://images.unsplash.com/photo-1611162616305-c69b3fa7fbe0?w=400",desc:"Paket hemat 5K followers.",rating:"5.0 ⭐ (1.2K ulasan)"},
+{id:3,nama:"Coin TikTok 100 Coin",harga:35000,stok:200,kat:"coin",img:"https://images.unsplash.com/photo-1611162618758-2a29a995354b?w=400",desc:"Coin TikTok untuk gift live.",rating:"4.8 ⭐ (540 ulasan)"},
+{id:4,nama:"Diamond FF 100 Diamond",harga:15000,stok:300,kat:"diamond",img:"https://images.unsplash.com/photo-1542751371-adc38448a05e?w=400",desc:"Top up Diamond Free Fire.",rating:"4.9 ⭐ (2K ulasan)"},
+{id:5,nama:"Diamond ML 100 Diamond",harga:28000,stok:300,kat:"diamond",img:"https://images.unsplash.com/photo-1560253023-3ec5d502959f?w=400",desc:"Top up Diamond Mobile Legends.",rating:"4.9 ⭐ (1.5K ulasan)"},
+{id:6,nama:"Coin TikTok 1000 Coin",harga:299000,stok:100,kat:"coin",img:"https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=400",desc:"Coin TikTok 1000.",rating:"5.0 ⭐ (300 ulasan)"}
+];
+let cart=[], wish=[], orders=[], katAktif='semua', diskonVoucher=0, ongkir=0;
+let chatList = JSON.parse(localStorage.getItem('chatPangeran')||'[]');
+// SETTING CS - BISA DIGANTI ADMIN
+let csSetting = JSON.parse(localStorage.getItem('csSettingPangeran')||'{"nama":"CS Pangeran","foto":"https://i.pravatar.cc/100?img=12","jamBuka":8,"jamTutup":22,"adminOnline":false}');
+const WA="6289681720573";
+function rp(n){return 'Rp '+n.toLocaleString('id-ID')}
+function render(){let q=document.getElementById('cari').value.toLowerCase(); let html=''; produk.forEach(p=>{if(katAktif!='semua' && p.kat!=katAktif) return; if(!p.nama.toLowerCase().includes(q)) return; let loved=wish.includes(p.id)?'❤️':'🤍'; html+=`<div class="card"><button class="wish" onclick="toggleWish(${p.id})">${loved}</button><img src="${p.img}" onclick="detail(${p.id})"><b>${p.nama}</b><div class="price">${rp(p.harga)}</div><div class="stok">Stok: ${p.stok} | ${p.rating}</div><div class="btns"><button class="btn2" onclick="addCart(${p.id})">+ Keranjang</button><a class="btn" href="https://wa.me/${WA}?text=Mau%20order%20${encodeURIComponent(p.nama)}">BELI via WA</a></div></div>`;}); document.getElementById('list').innerHTML=html||'<p style="text-align:center">Produk tidak ditemukan</p>'; updateProfilCSTampil();}
+function updateProfilCSTampil(){
+ document.getElementById('chatFotoCS').src=csSetting.foto;
+ document.getElementById('csFotoBesar').src=csSetting.foto;
+ document.getElementById('adminFotoPreview').src=csSetting.foto;
+ document.getElementById('chatNamaCS').innerText=csSetting.nama;
+ document.getElementById('csNamaBesar').innerText='PANGERAN STORE - '+csSetting.nama;
+ document.getElementById('jamTampil').innerText=csSetting.jamBuka+'.00 - '+csSetting.jamTutup+'.00';
+ let modeText = csSetting.adminOnline ? '🟢 Online - Admin ('+csSetting.nama+') yang bales langsung!' : '🤖 Online - CS Pintar yang bales';
+ document.getElementById('chatStatusCS').innerText=modeText;
+ document.getElementById('modeInfo').innerText='Mode sekarang: '+modeText;
+ document.getElementById('csNamaInput').value=csSetting.nama;
+ document.getElementById('jamBukaInput').value=csSetting.jamBuka;
+ document.getElementById('jamTutupInput').value=csSetting.jamTutup;
+}
+function setKat(k,btn){katAktif=k; document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('aktif')); btn.classList.add('aktif'); render();}
+function detail(id){let p=produk.find(x=>x.id==id); document.getElementById('detailIsi').innerHTML=`<img src="${p.img}"><h2>${p.nama}</h2><p>${p.rating}</p><h3 style="color:#ee4d2d">${rp(p.harga)}</h3><p>Stok: ${p.stok}</p><p>${p.desc}</p><button class="btn" onclick="addCart(${p.id})">+ Add to Cart</button><br><br><a class="btn" style="display:block;text-align:center;text-decoration:none" href="https://wa.me/${WA}?text=Mau%20order%20${encodeURIComponent(p.nama)}">Buy Now via WA</a>`; openModal('modalDetail');}
+function addCart(id){cart.push(id); updateCart(); alert('Masuk keranjang! 🛒');}
+function updateCart(){document.getElementById('cartCount').innerText=cart.length; document.getElementById('wishCount').innerText=wish.length; let total=0, isi=''; cart.forEach((id,i)=>{let p=produk.find(x=>x.id==id); total+=p.harga; isi+=`${p.nama} - ${rp(p.harga)} <button onclick="hapusCart(${i})">❌</button><br>`}); document.getElementById('cartIsi').innerHTML=isi||'Keranjang kosong'; document.getElementById('cartTotal').innerText=rp(total); document.getElementById('ckProduk').innerText=rp(total); hitungOngkir();}
+function hapusCart(i){cart.splice(i,1); updateCart();}
+function toggleWish(id){if(wish.includes(id)) wish=wish.filter(x=>x!=id); else wish.push(id); updateCart(); render(); let isi=''; wish.forEach(id=>{let p=produk.find(x=>x.id==id); isi+=`${p.nama} - ${rp(p.harga)} <button onclick="addCart(${id})">Beli</button><br>`}); document.getElementById('wishIsi').innerHTML=isi||'Wishlist kosong';}
+function checkout(){if(cart.length==0){alert('Keranjang kosong!'); return;} closeModal('modalCart'); openModal('modalCheckout'); updateCart();}
+function hitungOngkir(){ongkir=parseInt(document.getElementById('kurir').value||0); let prod=cart.reduce((s,id)=>s+produk.find(x=>x.id==id).harga,0); document.getElementById('ckOngkir').innerText=rp(ongkir); document.getElementById('ckDiskon').innerText=rp(diskonVoucher); document.getElementById('ckTotal').innerText=rp(prod+ongkir-diskonVoucher);}
+function klaimVoucher(){let k=document.getElementById('kodeVoucher').value.toUpperCase().trim(); if(k=='PANGERAN'||k=='FIA'){diskonVoucher=10000; document.getElementById('voucherInfo').innerText='✅ Voucher Berhasil! Diskon Rp 10.000';} else if(k=='PANGERAN&FIA'||k=='PANGERAN & FIA'){diskonVoucher=20000; document.getElementById('voucherInfo').innerText='✅ Voucher Berhasil! Diskon Rp 20.000';} else {diskonVoucher=0; document.getElementById('voucherInfo').innerText='❌ Kode salah! Coba PANGERAN / FIA';} hitungOngkir();}
+function salinVoucher(){navigator.clipboard.writeText('PANGERAN&FIA'); alert('Kode PANGERAN&FIA tersalin!');}
+function bayarSekarang(){let nama=document.getElementById('namaP').value; let user=document.getElementById('usernameP').value; if(!nama||!user){alert('Isi nama & Username/ID Game dulu!'); return;} let total=document.getElementById('ckTotal').innerText; let pesanan=cart.map(id=>produk.find(x=>x.id==id).nama).join(', '); orders.push({nama:nama,total:parseInt(total.replace(/[^0-9]/g,'')),status:'Diproses'}); alert('Pesanan Berhasil! Total '+total); closeModal('modalCheckout'); cart=[]; diskonVoucher=0; updateCart(); document.getElementById('riwayat').innerHTML+='<p>Pesanan: '+total+' - Diproses</p>'; window.open('https://wa.me/'+WA+'?text='+encodeURIComponent('Halo! Saya '+nama+' ('+user+') mau order: '+pesanan+' Total: '+total),'_blank');}
+function login(){let n=document.getElementById('loginNama').value; if(!n){alert('Isi nama!'); return;} document.getElementById('userName').innerText=n; alert('Halo '+n+'!'); closeModal('modalLogin');}
+function loginAdmin(){if(document.getElementById('adminPass').value=='pangeran123'){closeModal('modalAdminLogin'); openModal('modalAdmin'); renderAdmin();} else alert('Password salah!');}
+function renderAdmin(){document.getElementById('statProduk').innerText=produk.length; document.getElementById('statPesanan').innerText=orders.length; let tot=orders.reduce((s,o)=>s+o.total,0); document.getElementById('statJual').innerText=rp(tot); document.getElementById('statChat').innerText=chatList.length; document.getElementById('sellerList').innerHTML=produk.map(p=>`<div style="border-bottom:1px solid #444;padding:8px 0">${p.nama} - ${rp(p.harga)} | Stok ${p.stok}<br><button class="adminFotoBtn" onclick="gantiFotoAdmin(${p.id})">📷 Ganti Foto</button> <button class="adminFotoBtn" onclick="hapusProduk(${p.id})">🗑️ Hapus</button></div>`).join(''); document.getElementById('orderList').innerHTML=orders.map((o,i)=>`${o.nama} - ${rp(o.total)} - ${o.status} <button onclick="kirimOrder(${i})">Kirim</button><br>`).join('')||'Belum ada pesanan.'; document.getElementById('adminChatList').innerHTML=chatList.map(c=>`<p style="margin:4px 0"><b>${c.dari}:</b> ${c.pesan}</p>`).join('')||'Belum ada chat.'; updateProfilCSTampil();}
+function tambahProduk(){let n=document.getElementById('pNama').value, h=parseInt(document.getElementById('pHarga').value), s=parseInt(document.getElementById('pStok').value), k=document.getElementById('pKat').value; if(!n||!h){alert('Isi nama & harga!'); return;} produk.push({id:Date.now(),nama:n,harga:h,stok:s||10,kat:k,img:'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=400',desc:'Produk baru.',rating:'5.0 ⭐ (0 ulasan)'}); render(); renderAdmin(); alert('Produk ditambah!');}
+function hapusProduk(id){produk=produk.filter(x=>x.id!=id); render(); renderAdmin();}
+function buatPromo(){let v=document.getElementById('promoInput').value; if(!v){alert('Isi promo!'); return;} document.getElementById('promoList').innerHTML+='<p>🎁 '+v+' - AKTIF</p>'; alert('Promo dibuat!');}
+function kirimOrder(i){orders[i].status='Dikirim ✅'; renderAdmin();}
+function openModal(id){document.getElementById(id).classList.add('open'); if(id=='modalCS') cekCS(); if(id=='modalAdmin') renderAdmin();}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function toggleChat(){let c=document.getElementById('chatBox'); c.style.display=c.style.display=='block'?'none':'block'; renderChatPembeli();}
+function renderChatPembeli(){let h=''; chatList.forEach(c=>{h+=`<p><b>${c.dari}:</b> ${c.pesan}</p>`}); document.getElementById('chatMsg').innerHTML=h;}
+// ===== CS PINTAR V3 =====
+function balasCS(pesan){
+  let t = pesan.toLowerCase();
+  if(t.includes('assalam') || t.includes('salam')) return 'Waalaikumsalam kak! 🙏 Mau order Followers, Coin, atau Diamond apa nih?';
+  if(t.includes('selamat pagi') || t.includes('pagi')) return 'Selamat pagi juga kak! 🌅 Mau order apa pagi ini? Coba ketik "harga followers"';
+  if(t.includes('selamat siang') || t.includes('siang')) return 'Selamat siang kak! ☀️ Mau top up apa?';
+  if(t.includes('selamat sore') || t.includes('sore')) return 'Selamat sore kak! 🌇 Mau order buat malem ini? Kita online sampe jam '+csSetting.jamTutup+'.00!';
+  if(t.includes('selamat malam') || t.includes('malam') || t.includes('malem')) return 'Selamat malam kak! 🌙 CS masih online sampe jam '+csSetting.jamTutup+'.00, mau order apa?';
+  if(t.includes('halo') || t.includes('hai') || t=='p' || t=='min' || t=='bang' || t=='kak') return 'Halo kak! 👋 Selamat datang di PANGERAN STORE! Mau tanya harga, cara order, atau cek resi?';
+  if(t.includes('toko apa') || t.includes('ini toko') || t.includes('jualan apa') || t.includes('jual apa')) return 'Ini PANGERAN STORE 👑 Toko Followers TikTok, Coin TikTok, & Diamond Game terpercaya! Udah 1.240+ pembeli, rating 4.9 ⭐ CS: 0896-8172-0573.';
+  if(t.includes('lokasi') || t.includes('dimana') || t.includes('di mana')) return 'Toko online kak, di Bandung, West Java. Order online aja, proses 5-30 menit langsung masuk!';
+  if(t.includes('aman') || t.includes('penipu') || t.includes('trusted')) return 'Aman 100% kak! ✅ Garansi refill, kalo ga masuk uang balik / diproses ulang. Rating 4.9 ⭐!';
+  if(t.includes('jam') || t.includes('buka') || t.includes('tutup')) return 'CS online jam '+csSetting.jamBuka+'.00 - '+csSetting.jamTutup+'.00 WIB kak! Kalo di luar jam itu, besok pagi dibales kok.';
+  if(t.includes('followers') && (t.includes('harga') || t.includes('brp') || t.includes('berapa'))) return 'Harga Followers: 1K = Rp 25.000, 5K = Rp 99.000 (Best Seller!) Proses 5-30 menit, garansi 30 hari.';
+  if(t.includes('coin') && (t.includes('harga') || t.includes('brp'))) return 'Coin TikTok: 100 Coin = Rp 35.000, 1000 Coin = Rp 299.000. Mau order berapa kak?';
+  if(t.includes('diamond') && (t.includes('ff'))) return 'Diamond FF 100 = Rp 15.000, isi ID Game aja, proses 1-5 menit.';
+  if(t.includes('diamond') && (t.includes('ml'))) return 'Diamond ML 100 = Rp 28.000, isi ID + Server ya kak.';
+  if(t.includes('diamond') || t.includes('top up')) return 'Kita ada Diamond FF 100 = Rp 15.000 & Diamond ML 100 = Rp 28.000 kak. Mau yang FF atau ML?';
+  if(t.includes('harga') || t.includes('brp') || t.includes('berapa') || t.includes('list')) return 'List harga: Followers 1K Rp 25.000, 5K Rp 99.000, Coin 100 Rp 35.000, Coin 1000 Rp 299.000, Diamond FF 100 Rp 15.000, Diamond ML 100 Rp 28.000';
+  if(t.includes('order') || t.includes('beli') || t.includes('pesan') || t.includes('cara')) return 'Cara order: Pilih produk -> BELI via WA / Keranjang -> Isi Username / ID Game -> Bayar (DANA/Transfer/COD) -> Tunggu 5-30 menit!';
+  if(t.includes('resi') || t.includes('mana pesanan') || t.includes('belum masuk') || t.includes('status')) return 'Buat cek pesanan, kirim ke WA CS 0896-8172-0573: Nama + Username / ID Game + Bukti Bayar. Nanti langsung dicek!';
+  if(t.includes('voucher') || t.includes('voucer') || t.includes('diskon') || t.includes('promo') || t.includes('kode')) return 'Ada! 🎁 Ketik PANGERAN / FIA = Diskon Rp 10.000, PANGERAN&FIA = Diskon Rp 20.000!';
+  if(t.includes('bayar') || t.includes('transfer') || t.includes('dana') || t.includes('cod')) return 'Bisa bayar via: Transfer Bank (BCA/BRI), DANA/OVO/GoPay, COD, Indomaret/Alfamart kak.';
+  if(t.includes('makasih') || t.includes('thanks') || t.includes('mantap') || t.includes('oke')) return 'Sama-sama kak! 🥰 Makasih udah order di PANGERAN STORE! Jangan lupa rating ⭐5 ya!';
+  if(t.includes('bye') || t.includes('dadah')) return 'Dadah kak! 👋 Ditunggu order berikutnya ya!';
+  return 'Hmm, gue kurang ngerti kak 😅 Coba tanya: "harga followers", "ini toko apa?", "cara order", "voucher". Atau chat Admin Asli di WA 0896-8172-0573 ya!';
+}
+// ===== TAKE OVER: KALO ADMIN ONLINE, ADMIN YANG BALES =====
+function kirimChat(){
+ let v=document.getElementById('chatInput').value; if(!v) return;
+ chatList.push({dari:'Kamu',pesan:v});
+ localStorage.setItem('chatPangeran',JSON.stringify(chatList)); renderChatPembeli(); document.getElementById('chatInput').value='';
+ if(csSetting.adminOnline){
+   // Admin online -> CS Pintar DIAM, tunggu admin bales
+   setTimeout(()=>{ chatList.push({dari:'System',pesan:'⏳ '+csSetting.nama+' lagi online, bentar ya lagi ngetik...'}); localStorage.setItem('chatPangeran',JSON.stringify(chatList)); renderChatPembeli(); }, 500);
+ } else {
+   // CS Pintar bales otomatis
+   let balasan = balasCS(v);
+   setTimeout(()=>{ chatList.push({dari:csSetting.nama+' (CS Pintar)',pesan:balasan}); localStorage.setItem('chatPangeran',JSON.stringify(chatList)); renderChatPembeli(); }, 600);
+ }
+}
+function balasChatAdmin(){let v=document.getElementById('adminBalasInput').value; if(!v){alert('Ketik balasan!'); return;} chatList.push({dari:csSetting.nama+' (Admin)',pesan:v}); localStorage.setItem('chatPangeran',JSON.stringify(chatList)); document.getElementById('adminBalasInput').value=''; renderAdmin(); alert('Balasan terkirim ke pembeli!');}
+function setModeAdmin(isOnline){
+ csSetting.adminOnline=isOnline; localStorage.setItem('csSettingPangeran',JSON.stringify(csSetting)); updateProfilCSTampil();
+ if(isOnline) alert('MODE ADMIN ONLINE AKTIF! 🟢\nSekarang chat pembeli masuk ke lu, CS Pintar berhenti bales. Lu yang bales manual dari Admin!');
+ else alert('MODE CS PINTAR AKTIF! 🤖\nCS Pintar yang bales otomatis lagi. Lu bisa santai!');
+}
+function simpanProfilCS(){
+ csSetting.nama=document.getElementById('csNamaInput').value||'CS Pangeran';
+ csSetting.jamBuka=parseInt(document.getElementById('jamBukaInput').value)||8;
+ csSetting.jamTutup=parseInt(document.getElementById('jamTutupInput').value)||22;
+ localStorage.setItem('csSettingPangeran',JSON.stringify(csSetting)); updateProfilCSTampil(); renderAdmin(); alert('Profil CS & Jam berhasil disimpan! Nama: '+csSetting.nama+', Jam: '+csSetting.jamBuka+' - '+csSetting.jamTutup);
+}
+function gantiFotoCS(){ document.getElementById('inputFotoCS').click(); }
+document.getElementById('inputFotoCS').addEventListener('change', function(e){ let file=e.target.files[0]; if(!file) return; let r=new FileReader(); r.onload=function(ev){ csSetting.foto=ev.target.result; localStorage.setItem('csSettingPangeran',JSON.stringify(csSetting)); updateProfilCSTampil(); alert('Foto CS berhasil diganti!'); }; r.readAsDataURL(file); e.target.value=''; });
+function toggleFaq(el){let a=el.querySelector('.faqAns'); a.style.display=a.style.display=='block'?'none':'block';}
+function kasihRating(n){document.getElementById('ratingInfo').innerText='Makasih! Kamu kasih rating '+n+' ⭐'; alert('Makasih udah rating '+n+' bintang!');}
+function cekCS(){let jam=new Date().getHours(); let s=document.getElementById('csStatus'); if(jam>=csSetting.jamBuka && jam<csSetting.jamTutup){s.innerText='🟢 CS Online - '+csSetting.nama;} else {s.innerText='🔴 CS Offline - Balas Besok Jam '+csSetting.jamBuka+'.00';}}
+let targetFotoId=null;
+function gantiFotoAdmin(id){targetFotoId=id; document.getElementById('inputFotoAdmin').click();}
+document.getElementById('inputFotoAdmin').addEventListener('change', function(e){ let file=e.target.files[0]; if(!file) return; let r=new FileReader(); r.onload=function(ev){ let p=produk.find(x=>x.id==targetFotoId); p.img=ev.target.result; render(); renderAdmin(); alert('Foto produk berhasil diganti!'); }; r.readAsDataURL(file); e.target.value=''; });
+let klikLogo=0, timerLogo=null;
+document.getElementById('logoSecret').addEventListener('click', function(){ klikLogo++; clearTimeout(timerLogo); timerLogo=setTimeout(()=>{klikLogo=0},2000); if(klikLogo>=5){klikLogo=0; openModal('modalAdminLogin');} });
+render(); cekCS(); renderChatPembeli();
+</script>
+</body>
+                                                                                                                                                                                                                                                                                                                                                                                            </html>
